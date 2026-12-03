@@ -1,0 +1,10 @@
+node_modules/
+__pycache__/
+*.pyc
+.tmp/
+data/
+osu_api_config.json
+metrics_history.jsonl
+osu_export_state.json
+*.log
+.env*

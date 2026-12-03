@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "osu! Map Stew",
+    "description": "A DSH plugin + skill with model-facing osu!api v2 tools: fetch a player's profile, top/recent scores and a compact checkup snapshot, build training tables, and parse replays. Bring your own osu! OAuth client credentials (clientId/clientSecret, created on osu.ppy.sh) and optionally userId/mode; then any agent in the profile can pull osu! data. Requires network access to osu.ppy.sh."
+  }
+}

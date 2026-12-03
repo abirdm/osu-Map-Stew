@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "osu! 煲图",
+    "description": "面向模型的 osu!api v2 工具集（DSH 插件 + skill）：拉取玩家档案、最佳/最近成绩和一键体检快照，按数字开训练表、拆回放。需要你自己的 osu! OAuth 客户端凭据（clientId/clientSecret，在 osu.ppy.sh 申请），可选 userId/mode，之后任何 Agent 都能直接拉 osu! 数据。需要能访问 osu.ppy.sh 的网络。"
+  }
+}

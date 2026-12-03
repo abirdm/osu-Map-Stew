@@ -27,11 +27,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/abirdm/osu-map-stew"
+    "url": "https://github.com/abirdm/osu-Map-Stew"
   },
-  "homepage": "https://github.com/abirdm/osu-map-stew",
+  "homepage": "https://github.com/abirdm/osu-Map-Stew",
   "bugs": {
-    "url": "https://github.com/abirdm/osu-map-stew/issues"
+    "url": "https://github.com/abirdm/osu-Map-Stew/issues"
   },
   "keywords": [
     "osu",

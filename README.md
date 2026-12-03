@@ -88,9 +88,3 @@ python scripts/calc_shape.py --csv "<dataDir>/osu_maps_joined.csv" --out "<dataD
 - 回放帧率约 59Hz，只测帧级光标/时机，不测 1000Hz 数位板层；**不做逐物件 miss 定位**，miss 数只来自成绩头。
 - 本项目与 osu! / ppy 官方无关，不是官方产品。
 - `SKILL.md` 里的教练建议是训练参考，不构成医疗建议；出现刺痛、麻木、握拳乏力、按压剧痛等神经症状请立即停止并就医。
-
-## English
-
-**osu! Map Stew** is a DSH plugin + skill that exposes 10 model-facing osu! tools over the osu!api v2: profile and scores (`osu_user`, `osu_best`, `osu_recent`, `osu_snapshot`), configuration (`osu_configure`, `osu_status`), lazer collections (`osu_collections`), training-table planning (`osu_plan`), and replay diagnostics/export (`osu_replay`, `osu_export`).
-
-Install the npm package `osu-map-stew` (or the local directory) through the DSH plugin manager, then run `osu_configure` with your own osu! OAuth client credentials (create one at <https://osu.ppy.sh/home/account/edit#oauth>) and optionally `userId`/`mode`. Credentials are stored in plaintext at `<dataDir>/osu_api_config.json` (default `~/.osu-map-stew`); never commit or share that file. Local map/replay pipelines (`osu_plan`, `osu_replay`, `osu_export`) require your own CSVs, Python 3, `.osr` replays, and a separately obtained `realm-scores.exe`. Read-only public API, rate limits apply; replay frames are ~59Hz and per-object miss localization is not available. Not affiliated with osu!/ppy. Coaching advice is not medical advice.

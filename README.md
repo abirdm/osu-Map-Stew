@@ -19,13 +19,17 @@
 
 ## 安装
 
-**方式一：npm 包（推荐）**
+**方式一：本地目录（当前可用）**
 
-在 DSH 的插件管理器里安装 npm 包 `osu-map-stew`。这个包带 `dsh.bundle.patch`（`cordis.patch.yml`），安装后在 profile 里启用即可。
+从 GitHub clone 本仓库，然后在 DSH 插件管理器里选择本地目录安装/链接（不同 DSH 版本的入口名称可能不同，以你当前版本为准）。也可以直接下载仓库的 zip 解压后选目录。
 
-**方式二：本地目录**
+```powershell
+git clone https://github.com/abirdm/osu-Map-Stew.git
+```
 
-从 GitHub clone 本仓库，然后在 DSH 插件管理器里选择本地目录安装/链接（不同 DSH 版本的入口名称可能不同，以你当前版本为准）。
+**方式二：npm 包（尚未发布）**
+
+计划发布为 npm 包 `osu-map-stew`；发布后可直接在插件管理器里按包名安装。在此之前请用方式一。
 
 ## 首次配置
 

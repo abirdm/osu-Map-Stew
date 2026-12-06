@@ -19,17 +19,17 @@
 
 ## 安装
 
-**方式一：本地目录（当前可用）**
+**方式一：npm 包（推荐，1.1.0 起可用）**
 
-从 GitHub clone 本仓库，然后在 DSH 插件管理器里选择本地目录安装/链接（不同 DSH 版本的入口名称可能不同，以你当前版本为准）。也可以直接下载仓库的 zip 解压后选目录。
+在 DSH 插件管理器里按包名 `osu-map-stew` 安装即可（入口名称随 DSH 版本可能不同，以你当前版本为准）。包的依赖只有 `@deepseek-ai/schemastery`，公开 registry 可直接拉取。
+
+**方式二：本地目录**
+
+从 GitHub clone 本仓库，在插件管理器里选择本地目录安装/链接；也可以下载仓库 zip 解压后选目录。
 
 ```powershell
 git clone https://github.com/abirdm/osu-Map-Stew.git
 ```
-
-**方式二：npm 包（尚未发布）**
-
-计划发布为 npm 包 `osu-map-stew`；发布后可直接在插件管理器里按包名安装。在此之前请用方式一。
 
 ## 首次配置
 

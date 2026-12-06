@@ -86,6 +86,27 @@ python scripts/calc_shape.py --csv "<dataDir>/osu_maps_joined.csv" --out "<dataD
 
 导出前必须先退出 osu!（游戏运行时 realm 被独占锁）。该工具会检查 `osu!.exe` / `osu.exe` 进程，目前主要面向 Windows。
 
+## 回放工作台（replay studio）
+
+包内附带三个独立 Python 小工具（纯标准库 + 可选 Pillow），把整场 `.osr` 回放打包成**一个自包含的 HTML**，用来逐颗回看：
+
+```bash
+# 整场 → 单个 HTML（精确输入时间、逐帧步进、侧栏换把、最差 aim 点一键跳、逐物件判定条）
+python scripts/replay_studio.py --dir "<导出目录>" [--since 2026-12-03] [--out studio.html]
+
+# 起本地服务 + 浏览器（会先构建，再在 127.0.0.1 的可用端口打开）
+python scripts/serve_studio.py [2026-12-03] [--songs "<Songs 目录>"]
+
+# 单把回放 → HTML / PNG 快照（PNG 需要 Pillow）
+python scripts/replay_view.py "<x.osr>" --at 30 --png 30 --pngout shot.png
+```
+
+- Windows 可直接双击 `scripts\studio.cmd`（自动找 Python：`%OSU_STEW_PYTHON%` → `py -3` → `python`）。
+- 数据位置与插件一致：`--data-dir` > `OSU_STEW_DATA_DIR` > `~/.osu-map-stew`；`osu_api_config.json` 用来按需下载缺失的 `.osu`，缓存落在 `<dataDir>/maps/`，studio 自己的索引/产物在 `<dataDir>/studio/`。
+- 歌声音频：`--songs`（可多次）> `OSU_STEW_SONGS`（`;` 分隔）> `osu_api_config.json` 里的 `songs_dir` > 常见安装位置。找不到就跳过音频，不影响回放本身。
+- 音效素材在 `assets/sfx/`；生成的 HTML **不含凭据、不含本机绝对路径**。
+- 局限同 `osu_replay`：帧级（约 59Hz）光标/时机，不定位单个 n50 之外的东西。
+
 ## 限制与免责
 
 - 只读 osu! 公开 API（scope `public`），受 osu! 的 rate limit 约束；token 在进程内缓存。

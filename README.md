@@ -104,7 +104,8 @@ python scripts/replay_view.py "<x.osr>" --at 30 --png 30 --pngout shot.png
 - Windows 可直接双击 `scripts\studio.cmd`（自动找 Python：`%OSU_STEW_PYTHON%` → `py -3` → `python`）。
 - 数据位置与插件一致：`--data-dir` > `OSU_STEW_DATA_DIR` > `~/.osu-map-stew`；`osu_api_config.json` 用来按需下载缺失的 `.osu`，缓存落在 `<dataDir>/maps/`，studio 自己的索引/产物在 `<dataDir>/studio/`。
 - 歌声音频：`--songs`（可多次）> `OSU_STEW_SONGS`（`;` 分隔）> `osu_api_config.json` 里的 `songs_dir` > 常见安装位置。找不到就跳过音频，不影响回放本身。
-- 音效素材在 `assets/sfx/`；生成的 HTML **不含凭据、不含本机绝对路径**。
+- 音效（**可选，不随包分发**）：把你自己 osu! 皮肤里的 `key.ogg` / `note-*.ogg` 放到 `assets/sfx/`（或 `--sfxdir` 指向别处）即可，缺省时静默跳过。
+- 生成的 HTML **不含凭据、不含本机绝对路径**。
 - 局限同 `osu_replay`：帧级（约 59Hz）光标/时机，不定位单个 n50 之外的东西。
 
 ## 限制与免责

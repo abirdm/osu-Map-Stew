@@ -27,6 +27,8 @@
 
 从 GitHub clone 本仓库，在插件管理器里选择本地目录安装/链接；也可以下载仓库 zip 解压后选目录。
 
+运行环境：插件本体跑在 DSH 自带的 Node 上（包声明 `engines.node >= 18`）；只有 `scripts/` 下的回放分析/工作台脚本需要你自己装 Python 3（PNG 快照额外需要 Pillow）。
+
 ```powershell
 git clone https://github.com/abirdm/osu-Map-Stew.git
 ```

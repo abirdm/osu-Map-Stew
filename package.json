@@ -1,10 +1,13 @@
 {
   "name": "osu-map-stew",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "DSH plugin + skill: 10 model-facing osu! coaching tools (profile/scores, map planning, replay diagnostics) built on the osu!api v2.",
   "license": "MIT",
   "author": "superternts",
   "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
   "exports": {
     ".": "./index.js",
     "./package.json": "./package.json",

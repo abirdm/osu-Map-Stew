@@ -964,6 +964,16 @@ body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.45 "Segoe UI",sys
 #summary .grp2{padding:4px 12px 4px 20px;font-size:11px;color:#6f7890;background:#11151d;border-bottom:1px solid #1a1f29}
 #summary .row{padding:5px 12px;cursor:pointer}
 #summary .row:hover{background:#20242f}
+#summary .tri{padding:8px 12px;border-bottom:1px solid #1a1f29;cursor:pointer}
+#summary .tri:hover{background:#20242f}
+#summary .tri.on{background:#2b2b1c;box-shadow:inset 3px 0 0 var(--acc)}
+#summary .tri .tr1{display:flex;gap:8px;align-items:baseline}
+#summary .tri .badge{font:10px/1.7 Consolas,monospace;border-radius:6px;padding:0 6px;border:1px solid #3a4050;color:#8b93a7}
+#summary .tri .badge.hi{border-color:#6b5a2a;color:var(--acc)}
+#summary .tri .tt{color:var(--dim);font:11px Consolas,monospace}
+#summary .tri .tn{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+#summary .tri .ts{font:11px Consolas,monospace;color:var(--dim)}
+#summary .tri .tr2{font-size:11px;color:#c9a95c;margin-top:3px;padding-left:2px}
 button:focus-visible,input:focus-visible{outline:2px solid #7fb2ff;outline-offset:2px}
 .jd100{color:#7cf58c}.jd50{color:#6fb2ff}.jdmiss{color:#ff5c5c}
 #list{overflow:auto;flex:1}
@@ -1004,7 +1014,7 @@ input[type=range]{accent-color:var(--acc)}
   <aside id="side">
     <h1 id="sidetitle">session <small id="sidecount"></small></h1>
     <div id="viewbar">
-      <button id="vplay" class="on">总览</button><button id="vsum">详情</button><button id="vmap">单图概览</button>
+      <button id="vtri">分诊</button><button id="vplay" class="on">总览</button><button id="vsum">详情</button><button id="vmap">单图概览</button>
     </div>
     <div id="sumtool">
       <span class="hint">热点</span><input id="hwin" type="number" value="1000" step="250" min="200">
@@ -1141,6 +1151,148 @@ function buildList(){
   if (!shown){
     listEl.innerHTML = '<div class="row"><span class="m" style="color:#8b93a7">没有符合条件的把</span></div>';
   }
+}
+
+// —— 分诊：先回答「这次要不要看」，再给「看哪一把、从哪一秒看」 ——
+// 依据：社区复盘是例外驱动（分不清早晚 / 分不清 aim 还是 tap / 同一错误反复出现时才看）。
+// 所以这一页不按时间排，只按「值得看」排，每一行都能一步落到最差的那一秒。
+function median(a){
+  if (!a.length) return 0;
+  var b = a.slice().sort(function(x, y){ return x - y; });
+  var m = b.length >> 1;
+  return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2;
+}
+function pctile(a, q){
+  if (!a.length) return 0;
+  var b = a.slice().sort(function(x, y){ return x - y; });
+  var k = Math.min(b.length - 1, Math.max(0, Math.ceil(q * b.length) - 1));
+  return b[k];
+}
+function triOf(p){
+  if (p._tri) return p._tri;
+  var objs = p.objs || [], pts = p.points || [];
+  var maxAim = 0, maxAimT = 0, c = {2: 0, 1: 0, 0: 0}, firstFailT = null;
+  for (var i = 0; i < pts.length; i++){
+    if (pts[i].aim > maxAim){ maxAim = pts[i].aim; maxAimT = pts[i].t * 1000; }
+  }
+  var failsT = [];
+  for (var k = 0; k < objs.length; k++){
+    var o = objs[k], j = o[8];
+    if (j < 0 || j > 2) continue;
+    c[j]++;
+    if (j <= 1) failsT.push(o[0]);
+    if (firstFailT === null || o[0] < firstFailT) firstFailT = o[0];
+  }
+  // 失误成簇：5 秒内最多几颗 miss/50 —— 「同一处反复错」才是值得回看的形状；
+  // 100 不算失误（密集图 5 秒里三四个 100 是常态），散落的 miss 也不算。
+  failsT.sort(function(a, b){ return a - b; });
+  var cluster = 0, clusterT = null;
+  for (var l = 0, r = 0; r < failsT.length; r++){
+    while (failsT[r] - failsT[l] > 5000) l++;
+    if (r - l + 1 > cluster){ cluster = r - l + 1; clusterT = failsT[l]; }
+  }
+  var n = p.objects || objs.length || 0;
+  p._tri = {
+    maxAim: maxAim, maxAimT: maxAimT,
+    n100r: n > 0 ? (p.n100 || 0) / n * 100 : 0,
+    miss: p.miss || c[0] || 0,
+    firstFailT: firstFailT,
+    cluster: cluster, clusterT: clusterT,
+    ok: !!(p.judge && p.judge.ok)
+  };
+  return p._tri;
+}
+function buildTriage(){
+  var box = document.getElementById('summary');
+  box.innerHTML = '';
+  var ok = [];
+  P.forEach(function(p, i){ var t = triOf(p); if (t.ok) ok.push({ i: i, p: p, t: t }); });
+  if (!ok.length){
+    box.innerHTML = '<div class="row"><span class="m" style="color:#8b93a7">没有可靠的判定数据，无法分诊</span></div>';
+    return;
+  }
+  var aims = [], n100s = [], accs = [];
+  ok.forEach(function(x){
+    if (x.t.maxAim > 0) aims.push(x.t.maxAim);
+    n100s.push(x.t.n100r);
+    accs.push(x.p.acc || 0);
+  });
+  var p90aim = pctile(aims, 0.9), p90n = pctile(n100s, 0.9), accMed = median(accs);
+  var groups = {};
+  ok.forEach(function(x){
+    var k = x.p.md5 || x.p.name;
+    (groups[k] = groups[k] || []).push(x);
+  });
+  ok.forEach(function(x){
+    var g = groups[x.p.md5 || x.p.name], top = 0;
+    for (var gi = 0; gi < g.length; gi++) if ((g[gi].p.acc || 0) > top) top = g[gi].p.acc;
+    x.gap = g.length >= 2 ? top - (x.p.acc || 0) : 0;
+  });
+  var hi = 0;
+  ok.forEach(function(x){
+    var t = x.t, why = [], go = null;
+    if (t.cluster >= 4){
+      why.push('5s 内 ' + t.cluster + ' 处 miss/50');
+      go = t.clusterT;
+    }
+    if (t.maxAim > 0 && t.maxAim >= Math.max(2.0, p90aim)){
+      why.push('aim 超 p90');
+      if (go === null) go = t.maxAimT;
+    }
+    if (t.n100r >= Math.max(8, p90n)){
+      why.push('100 超 p90');
+      if (go === null) go = t.firstFailT;
+    }
+    if (x.gap >= 2){
+      why.push('同图比最好低 ' + x.gap.toFixed(1) + 'pp');
+      if (go === null) go = t.firstFailT;
+    }
+    if (!why.length && t.miss >= 5 && (x.p.acc || 0) < accMed - 1){
+      why.push('miss ' + t.miss + ' · acc 低于中位');
+      go = t.firstFailT;
+    }
+    x.why = why;
+    if (why.length) hi++;
+    x.go = go === null ? (t.maxAimT || t.firstFailT || 0) : go;
+    x.score = t.cluster + (t.maxAim > 0 ? t.maxAim : 0) + t.n100r / 4 + (x.gap > 0 ? x.gap : 0);
+  });
+  ok.sort(function(a, b){
+    if (!!a.why.length !== !!b.why.length) return a.why.length ? -1 : 1;
+    return b.score - a.score;
+  });
+  var head = document.createElement('div');
+  head.className = 'grp';
+  head.textContent = '分诊：' + P.length + ' 把 · 可靠 ' + ok.length + ' · 值得看 ' + hi +
+    (P.length > ok.length ? '（' + (P.length - ok.length) + ' 把判定不可靠不计）' : '') +
+    (hi ? ' —— 先看前 3 行，点一行直达那一秒' : ' —— 没有明显异常，可以直接开下一轮');
+  box.appendChild(head);
+  ok.forEach(function(x){
+    var t = x.t, p = x.p;
+    var line2 = (x.why.length ? x.why.join(' · ') + ' · ' : '') +
+      'aim ' + (t.maxAim > 0 ? t.maxAim.toFixed(2) : '—') + '（p90 ' + p90aim.toFixed(2) + '）· ' +
+      '100 ' + t.n100r.toFixed(1) + '%（p90 ' + p90n.toFixed(1) + '%）' +
+      (x.why.length ? ' · 先看 ' + tfmt(x.go) : '');
+    var d = document.createElement('div');
+    d.className = 'tri' + (x.i === st.i ? ' on' : '');
+    d.innerHTML =
+      '<div class="tr1">' +
+      '<span class="badge' + (x.why.length ? ' hi' : '') + '">' + (x.why.length ? '看' : '平') + '</span>' +
+      '<span class="tt">' + (p.time_iso ? p.time_iso.slice(11, 16) : '--') + '</span>' +
+      '<span class="tn">' + (p.name || p.title) + '</span>' +
+      '<span class="ts">' + p.acc + '% · ' + t.miss + 'm/' + (p.n100 || 0) + '×100</span></div>' +
+      '<div class="tr2">' + line2 + '</div>';
+    d.onclick = function(){
+      load(x.i);
+      var prev = box.querySelector('.tri.on');
+      if (prev) prev.classList.remove('on');
+      d.classList.add('on');
+      st.playing = false; ppBtn.textContent = '▶';
+      st.focus = { t: x.go, until: performance.now() + 2500 };
+      seek(Math.max(0, x.go - 800));
+      flashFade();
+    };
+    box.appendChild(d);
+  });
 }
 
 function play(){ return P[st.i]; }
@@ -2124,6 +2276,7 @@ document.getElementById('walk').onclick = function(){
 function setMode(m){
   st.mode = m;
   var isPlay = m === 'play';
+  document.getElementById('vtri').className = m === 'tri' ? 'on' : '';
   document.getElementById('vplay').className = isPlay ? 'on' : '';
   document.getElementById('vsum').className = m === 'sum' ? 'on' : '';
   document.getElementById('vmap').className = m === 'map' ? 'on' : '';
@@ -2131,10 +2284,12 @@ function setMode(m){
   document.getElementById('filt').style.display = isPlay ? 'flex' : 'none';
   document.getElementById('failbox').style.display = isPlay ? 'flex' : 'none';
   document.getElementById('summary').style.display = isPlay ? 'none' : 'block';
-  document.getElementById('sumtool').style.display = isPlay ? 'none' : 'flex';
-  if (m === 'sum') buildSummary();
+  document.getElementById('sumtool').style.display = (m === 'sum' || m === 'map') ? 'flex' : 'none';
+  if (m === 'tri') buildTriage();
+  else if (m === 'sum') buildSummary();
   else if (m === 'map') buildByMap();
 }
+document.getElementById('vtri').onclick = function(){ setMode('tri'); };
 document.getElementById('vplay').onclick = function(){ setMode('play'); };
 document.getElementById('vsum').onclick = function(){ setMode('sum'); };
 document.getElementById('vmap').onclick = function(){ setMode('map'); };
@@ -2149,7 +2304,8 @@ function setFilterCounts(c){
 }
 
 function rebuildSide(){
-  if (st.mode === 'sum') buildSummary();
+  if (st.mode === 'tri') buildTriage();
+  else if (st.mode === 'sum') buildSummary();
   else if (st.mode === 'map') buildByMap();
   else buildFails();
 }
@@ -2262,6 +2418,7 @@ document.getElementById('fname').addEventListener('keydown', function(e){
 });
 buildList();
 load(0);
+setMode('tri');
 requestAnimationFrame(loop);
 
 // 画布自适应：保持 4:3，随窗口缩放
